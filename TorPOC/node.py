@@ -15,8 +15,8 @@ class Node:
 				print("oh no")
 				break
 			port_to_get = client_msg.decode()
-			print(port_to_get)
-			if port_to_get.isnumeric() and int(port_to_get) == self.port:
+			if not port_to_get: continue
+			if int(port_to_get) == self.port:
 				connection.send(self.key.encode())
 			else:
 				with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
