@@ -1,10 +1,13 @@
+import RSA
 import socket
 import threading
 
+BITS = 1024
+
 class Node:
-	def __init__(self, host_ip: str, port: int, key: str):
+	def __init__(self, host_ip: str, port: int):
 		self.ip = host_ip
-		self.key = key
+		self.keys = RSA.get_keys(BITS)
 		self.port = port
 
 	def handle_client(self, connection: socket.socket):
@@ -17,7 +20,7 @@ class Node:
 			port_to_get = client_msg.decode()
 			if not port_to_get: continue
 			if int(port_to_get) == self.port:
-				connection.send(self.key.encode())
+				connection.send(self.keys.public_key())
 			else:
 				with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
 					s.connect((self.ip, int(port_to_get)))
