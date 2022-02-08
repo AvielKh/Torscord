@@ -25,7 +25,8 @@ class Node:
 				connection.send(Organizer.serialize(
 					Organizer.Codes.KEY_RESPONSE.value,
 					0,
-					self.keys.public_key().export_key()
+					self.keys.e,
+					self.keys.n
 				))
 			else:
 				with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
