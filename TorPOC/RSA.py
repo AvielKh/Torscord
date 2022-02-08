@@ -1,24 +1,25 @@
+from tkinter import N
 from Crypto.PublicKey import RSA
 from Crypto.Cipher import PKCS1_OAEP
 
 def get_keys(bits=1024):
 	return RSA.generate(bits)
 
-def encrypt(msg, pubKey):
+def encrypt(msg: bytes, pubKey: RSA.RsaKey):
 	if type(msg) != bytes:
 		msg.encode()
 	encryptor = PKCS1_OAEP.new(pubKey)
-	encrypted = encryptor.encrypt(msg)
-	return encrypted
+	return encryptor.encrypt(msg)
 
 def decrypt(encrypted, keyPair):
 	try:
 		decryptor = PKCS1_OAEP.new(keyPair)
-		decrypted = decryptor.decrypt(encrypted)
-		return decrypted
+		return decryptor.decrypt(encrypted)
 	except:
 		return "Something went wrong"
 
+def to_public_key(pub, mod):
+	return RSA.RsaKey(n=mod, e=pub)
 
 # use example:
 """

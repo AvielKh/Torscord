@@ -1,26 +1,26 @@
 import socket
-import random
+import RSA
+import Organizer
 HOST = '127.0.0.1' 
 
 available_nodes = [2004, 2005, 2006]
 public_keys = []
+mykeys = RSA.get_keys()
 
-print("CLIENT")
 with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-    # firstley we have to get all keys
+    # firstly we have to get all keys
     # connect to the guard node
     s.connect((HOST, available_nodes[0]))
 
-    # get public key from 3rd node
-    s.send("2006".encode("utf-8"))
-    public_keys.append(s.recv(1024).decode())
-
-    # get key from 2nd mode
-    s.send("2005".encode("utf-8"))
-    public_keys.append(s.recv(1024).decode())
-
     # get key from node1
-    s.send("2004".encode("utf-8"))
-    public_keys.append(s.recv(1024).decode())
+    s.send(Organizer.serialize(Organizer.Codes.KEY_REQUEST.value, 2004))
+    res = Organizer.deserialize(s.recv(socket.SO_RCVBUF))
+    print(res.message)
+    if res.code == Organizer.Codes.KEY_RESPONSE.value:
+        key = RSA.to_public_key()
+        y = RSA.encrypt("Hello", RSA.to_public_key(res.message))
+        print(y)
+
+    # send message encrypted with the key
 
     print(public_keys)

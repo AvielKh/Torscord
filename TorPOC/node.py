@@ -1,7 +1,7 @@
 import RSA
 import socket
 import threading
-
+import Organizer
 BITS = 1024
 
 class Node:
@@ -17,10 +17,16 @@ class Node:
 			except ConnectionAbortedError:
 				print("oh no")
 				break
-			port_to_get = client_msg.decode()
-			if not port_to_get: continue
-			if int(port_to_get) == self.port:
-				connection.send(self.keys.public_key())
+			if len(client_msg.decode()) == 0: continue
+			data = Organizer.deserialize(client_msg)
+			port_to_get = data.port
+			print(self.keys.public_key().export_key().decode())
+			if int(port_to_get) == self.port and data.code == Organizer.Codes.KEY_REQUEST.value:
+				connection.send(Organizer.serialize(
+					Organizer.Codes.KEY_RESPONSE.value,
+					0,
+					self.keys.public_key().export_key()
+				))
 			else:
 				with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
 					s.connect((self.ip, int(port_to_get)))
