@@ -1,7 +1,8 @@
+from rsa import PublicKey
 import RSA
 import socket
 import threading
-import Organizer
+from Organizer import deserialize, serialize, Codes, Message
 BITS = 1024
 
 class Node:
@@ -18,16 +19,16 @@ class Node:
 				print("oh no")
 				break
 			if len(client_msg.decode()) == 0: continue
-			data = Organizer.deserialize(client_msg)
+			data = deserialize(client_msg)
+			
 			port_to_get = data.port
 			print(self.keys.public_key().export_key().decode())
-			if int(port_to_get) == self.port and data.code == Organizer.Codes.KEY_REQUEST.value:
-				connection.send(Organizer.serialize(
-					Organizer.Codes.KEY_RESPONSE.value,
-					0,
-					self.keys.e,
-					self.keys.n
-				))
+			if int(port_to_get) == self.port and data.code == Codes.KEY_REQUEST:
+				connection.send(serialize(Message(
+					code=Codes.KEY_RESPONSE,
+					public=self.keys.e,
+					mod=self.keys.n
+				)))
 			else:
 				with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
 					s.connect((self.ip, int(port_to_get)))
@@ -45,4 +46,4 @@ class Node:
 			conn, addr = s.accept()
 			print("new connection: {}".format(addr))
 			thread = threading.Thread(target=self.handle_client, args=(conn, ))
-			thread.start()
+			thread.start() 
