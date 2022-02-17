@@ -20,7 +20,7 @@ class Node:
 				break
 			if len(client_msg.decode()) == 0: continue
 			data = deserialize(client_msg)
-			
+			print(data.message)
 			port_to_get = data.port
 			print(self.keys.public_key().export_key().decode())
 			if int(port_to_get) == self.port and data.code == Codes.KEY_REQUEST:

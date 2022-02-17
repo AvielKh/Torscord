@@ -1,4 +1,3 @@
-from tkinter import N
 from Crypto.PublicKey import RSA
 from Crypto.Cipher import PKCS1_OAEP
 
@@ -13,9 +12,9 @@ def encrypt(msg: bytes, pubKey: RSA.RsaKey):
 
 def decrypt(encrypted, keyPair):
 	try:
-		decryptor = PKCS1_OAEP.new(keyPair)
-		return decryptor.decrypt(encrypted)
+		return PKCS1_OAEP.new(keyPair).decrypt(encrypted)
 	except:
+		print("decrypt error")
 		return "Something went wrong"
 
 def to_public_key(pub, mod):

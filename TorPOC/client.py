@@ -11,7 +11,7 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
     # connect to the guard node
     s.connect((HOST, available_nodes[0]))
     # get key from node1
-    s.send(serialize(Message(Codes.KEY_REQUEST, 2004)))
+    s.send(serialize(Message(Codes.KEY_REQUEST, 2004, msg="Key please")))
     res = deserialize(s.recv(socket.SO_RCVBUF))
     if res.code == Codes.KEY_RESPONSE:
         key = RSA.to_public_key(res.public_key, res.modulus)        
