@@ -1,12 +1,11 @@
 from Crypto.PublicKey import RSA
 from Crypto.Cipher import PKCS1_OAEP
+from Crypto.Cipher import AES
 
 def get_keys(bits=1024):
 	return RSA.generate(bits)
 
 def encrypt(msg: bytes, pubKey: RSA.RsaKey):
-	if type(msg) != bytes:
-		msg.encode()
 	encryptor = PKCS1_OAEP.new(pubKey)
 	return encryptor.encrypt(msg)
 
