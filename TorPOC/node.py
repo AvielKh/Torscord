@@ -1,4 +1,3 @@
-from rsa import PublicKey
 import RSA
 import socket
 import threading
@@ -18,17 +17,23 @@ class Node:
 			except ConnectionAbortedError:
 				print("oh no")
 				break
-			if len(client_msg.decode()) == 0: continue
+			if len(client_msg[:8].decode()) == 0: continue
 			data = deserialize(client_msg)
-			print(data.message)
+			print(data.code)
 			port_to_get = data.port
-			print(self.keys.public_key().export_key().decode())
-			if int(port_to_get) == self.port and data.code == Codes.KEY_REQUEST:
-				connection.send(serialize(Message(
-					code=Codes.KEY_RESPONSE,
-					public=self.keys.e,
-					mod=self.keys.n
-				)))
+			print(port_to_get)
+			if int(port_to_get) == self.port:
+				if data.code == Codes.KEY_REQUEST:
+					connection.send(serialize(Message(
+						code=Codes.KEY_RESPONSE,
+						public=self.keys.e,
+						mod=self.keys.n
+					)))
+				elif data.code == Codes.DECRYPT_REQUEST:
+					connection.send(serialize(Message(
+						code=Codes.DECRYPT_RESPONSE,
+						msg=RSA.decrypt(data.encoded,self.keys)
+					)))
 			else:
 				with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
 					s.connect((self.ip, int(port_to_get)))
@@ -46,4 +51,4 @@ class Node:
 			conn, addr = s.accept()
 			print("new connection: {}".format(addr))
 			thread = threading.Thread(target=self.handle_client, args=(conn, ))
-			thread.start() 
+			thread.start()

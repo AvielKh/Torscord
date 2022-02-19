@@ -14,10 +14,11 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
     s.send(serialize(Message(Codes.KEY_REQUEST, 2004, msg="Key please")))
     res = deserialize(s.recv(socket.SO_RCVBUF))
     if res.code == Codes.KEY_RESPONSE:
-        key = RSA.to_public_key(res.public_key, res.modulus)        
+        key = RSA.to_public_key(res.public_key, res.modulus)
         y = RSA.encrypt("Hello".encode(), key)
         print(y)
+        s.send(serialize(Message(Codes.DECRYPT_REQUEST, 2004, encoded=y)))
+        x = deserialize(s.recv(socket.SO_RCVBUF))
+        print(x.message)
 
     # send message encrypted with the key
-
-    print(public_keys)
