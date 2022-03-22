@@ -22,9 +22,20 @@ _MODE = AES.MODE_EAX
 def get_keys():
 	return Keys(_PRIME_GROUP, _GENERATOR, random.randint(pow(2, 255), pow(2, 256)))
 
-def encrypt(msg: str, key: bytes):
-	en = AES.new(key, _MODE)
-	return en.encrypt(msg.encode()), en.nonce
+def encode(msg):
+	try:
+		return msg.encode()
+	except:
+		return msg
+
+def create_aes(key: int):
+	return AES.new(int_key_to_bytes(key), _MODE)
+
+def encrypt(msg, aes):
+	return aes.encrypt(encode(msg))
+
+def encrypt2(msg, key, nonce):
+	return AES.new(key, _MODE, nonce=nonce).encrypt(encode(msg))
 
 def decrypt(encrypted: bytes, key: bytes, nonce):
 	try:
@@ -32,6 +43,9 @@ def decrypt(encrypted: bytes, key: bytes, nonce):
 	except:
 		print("decrypt error")
 		return "Something went wrong"
+
+def decrypt2(encryped: bytes, aes):
+	return aes.decrypt(encryped)
 
 def diffie_hellman(host: str ,port: int, key: Keys):
 	with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:

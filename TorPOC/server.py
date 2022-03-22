@@ -13,6 +13,7 @@ class Server:
     def handle_client(self, connection: socket.socket):
         client_msg = connection.recv(socket.SO_RCVBUF)
         print(client_msg)
+        connection.send("hi bro".encode())
 
     def run(self, host, port):
         # configure a socket that listens to clients
