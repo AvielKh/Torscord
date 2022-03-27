@@ -1,48 +1,108 @@
-from base64 import decode
-import socket
-import Security
-import Organizer
-HOST = '127.0.0.1'
-SERVER_PORT = 12345
+import client_message_sender as send
+import tkinter as tk
+import tkinter.font as tkFont
 
-available_nodes = [2004, 2005, 2006]
-mykeys = Security.get_keys()
-msg = "oh hi"
+class MainChat:
+    def __init__(self, root):
+        #setting title
+        root.title("undefined")
+        #setting window size
+        width=571
+        height=315
+        screenwidth = root.winfo_screenwidth()
+        screenheight = root.winfo_screenheight()
+        alignstr = '%dx%d+%d+%d' % (width, height, (screenwidth - width) / 2, (screenheight - height) / 2)
+        root.geometry(alignstr)
+        root.resizable(width=False, height=False)
 
-def encrypt_message(msg, pattern, dst):
-    if len(pattern) != 3: return msg
-    sec1, id1 = Security.diffie_hellman(HOST, pattern[0], mykeys)
-    sec2, id2 = Security.diffie_hellman(HOST, pattern[1], mykeys)
-    sec3, id3 = Security.diffie_hellman(HOST, pattern[2], mykeys)
+        GListBox_453=tk.Listbox(root)
+        GListBox_453["borderwidth"] = "1px"
+        ft = tkFont.Font(family='Times',size=10)
+        GListBox_453["font"] = ft
+        GListBox_453["fg"] = "#333333"
+        GListBox_453["justify"] = "center"
+        GListBox_453.place(x=0,y=0,width=219,height=310)
 
-    aes1 = Security.create_aes(sec1)
-    aes2 = Security.create_aes(sec2)
-    aes3 = Security.create_aes(sec3)
+        GListBox_163=tk.Listbox(root)
+        GListBox_163["borderwidth"] = "1px"
+        ft = tkFont.Font(family='Times',size=10)
+        GListBox_163["font"] = ft
+        GListBox_163["fg"] = "#333333"
+        GListBox_163["justify"] = "center"
+        GListBox_163.place(x=220,y=0,width=178,height=269)
 
-    en1 = Organizer.serialize(Organizer.Message(
-        Security.Codes.DECRYPT_AND_FORWARD_REQUEST, dst, id3, aes3.nonce,
-        emsg=Security.encrypt(msg, aes3)
-    ))
-    en2 = Organizer.serialize(Organizer.Message(
-        Security.Codes.DECRYPT_AND_FORWARD_REQUEST, pattern[2], id2, aes2.nonce,
-        emsg=Security.encrypt(en1, aes2)
-    ))
-    return Organizer.serialize(Organizer.Message(
-        Security.Codes.DECRYPT_AND_FORWARD_REQUEST, pattern[1], id1, aes1.nonce,
-        emsg=Security.encrypt(en2, aes1)
-    )), [(aes1, sec1), (aes2, sec2), (aes3, sec3)]
+        GListBox_916=tk.Listbox(root)
+        GListBox_916["borderwidth"] = "1px"
+        ft = tkFont.Font(family='Times',size=10)
+        GListBox_916["font"] = ft
+        GListBox_916["fg"] = "#333333"
+        GListBox_916["justify"] = "center"
+        GListBox_916.place(x=400,y=0,width=168,height=269)
 
-def decrypt_response(res, req_data: list):
-    for i in req_data:
-        res = Security.decrypt(res, Security.int_key_to_bytes(i[1]), i[0].nonce)
-    print(res)
-    
+        GLineEdit_868=tk.Entry(root)
+        GLineEdit_868["borderwidth"] = "1px"
+        ft = tkFont.Font(family='Times',size=10)
+        GLineEdit_868["font"] = ft
+        GLineEdit_868["fg"] = "#333333"
+        GLineEdit_868["justify"] = "left"
+        GLineEdit_868["text"] = "Entry"
+        GLineEdit_868.place(x=220,y=270,width=350,height=40)
 
+class App:
+    def __init__(self, root):
+        #setting title
+        root.title("Login Window")
+        #setting window size
+        width=248
+        height=302
+        screenwidth = root.winfo_screenwidth()
+        screenheight = root.winfo_screenheight()
+        alignstr = '%dx%d+%d+%d' % (width, height, (screenwidth - width) / 2, (screenheight - height) / 2)
+        root.geometry(alignstr)
+        root.resizable(width=False, height=False)
 
-emsg, reqdata = encrypt_message(msg, available_nodes, SERVER_PORT)
+        GButton_14=tk.Button(root)
+        GButton_14["activebackground"] = "#ff0000"
+        GButton_14["activeforeground"] = "#ff0000"
+        GButton_14["bg"] = "#efefef"
+        ft = tkFont.Font(family='Times',size=10)
+        GButton_14["font"] = ft
+        GButton_14["fg"] = "#000000"
+        GButton_14["justify"] = "center"
+        GButton_14["text"] = "Button"
+        GButton_14.place(x=70,y=210,width=92,height=30)
+        GButton_14["command"] = self.GButton_14_command
 
-with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sk:
-    sk.connect((HOST, 2004))
-    sk.send(emsg)
-    x = sk.recv(socket.SO_RCVBUF)
-    decrypt_response(x, reqdata)
+        GLineEdit_389=tk.Entry(root)
+        GLineEdit_389["bg"] = "#ffffff"
+        ft = tkFont.Font(family='Times',size=13)
+        GLineEdit_389["font"] = ft
+        GLineEdit_389["fg"] = "#000000"
+        GLineEdit_389["justify"] = "center"
+        GLineEdit_389["text"] = "Enter Username"
+        GLineEdit_389["relief"] = "flat"
+        GLineEdit_389.place(x=90,y=160,width=150,height=30)
+
+        GLabel_468=tk.Label(root)
+        ft = tkFont.Font(family='Times',size=14)
+        GLabel_468["font"] = ft
+        GLabel_468["fg"] = "#333333"
+        GLabel_468["justify"] = "center"
+        GLabel_468["text"] = "username:"
+        GLabel_468.place(x=10,y=160,width=92,height=30)
+
+        GLabel_910=tk.Label(root)
+        ft = tkFont.Font(family='Times',size=18)
+        GLabel_910["font"] = ft
+        GLabel_910["fg"] = "#333333"
+        GLabel_910["justify"] = "center"
+        GLabel_910["text"] = "Welcome to torscord!"
+        GLabel_910.place(x=20,y=20,width=214,height=32)
+
+    def GButton_14_command(self):
+        MainChat(root)
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = App(root)
+    root.mainloop()
