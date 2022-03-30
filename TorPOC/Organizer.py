@@ -134,5 +134,4 @@ def serialize(msg: Message) -> bytes:
 
 def deserialize(data: bytes) -> Message:
     code = Codes(int(data[:BIT_SIZE_CODE], 2))
-    print(code)
     return _des_funcs[code](code, data)
