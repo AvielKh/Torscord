@@ -16,11 +16,11 @@ class Server:
             print(i)
         if x[0] == "login":
             if not x[1]:
-                connection.send("name can't be blank idiot".encode())
+                connection.send("name can't be blank".encode())
                 return
 
             if any(not c.isalnum() for c in x[1]):
-                connection.send("no symbols in your name please".encode())
+                connection.send("no symbols in your name".encode())
                 return
             
             if x[1] in curr_logged:

@@ -1,5 +1,4 @@
 from functools import partial
-from re import T
 from client_message_sender import send_message as send
 import tkinter as tk
 import tkinter.font as tkFont
