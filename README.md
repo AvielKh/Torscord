@@ -1,6 +1,6 @@
 # Torscord
 
-Torscord is a chatting program that is using the onion routhing to transfer data over the network
+Torscord is a chatting program that is using the onion routing to transfer data over the network
 
 ## Installation
 
